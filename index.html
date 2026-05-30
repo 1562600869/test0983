@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>龙舟队管理系统</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f4f8;
+    color: #1e293b;
+    min-height: 100vh;
+}
+header {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+    color: white;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+header h1 { font-size: 1.8rem; display: flex; align-items: center; gap: 0.5rem; }
+nav {
+    background: white;
+    padding: 0 2rem;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    gap: 0.5rem;
+}
+nav button {
+    padding: 0.9rem 1.5rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: #64748b;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+}
+nav button:hover { color: #0ea5e9; }
+nav button.active {
+    color: #0ea5e9;
+    border-bottom-color: #0ea5e9;
+    font-weight: 600;
+}
+main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.card h2 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.form-group label { font-size: 0.85rem; color: #64748b; font-weight: 500; }
+.form-group input, .form-group select {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+}
+.btn {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.btn-primary {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    color: white;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3); }
+.btn-danger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+.btn-danger:hover { background: #fecaca; }
+.btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+}
+.btn-secondary:hover { background: #e2e8f0; }
+.attendee-checkboxes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.6rem;
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem;
+    border-radius: 4px;
+}
+.checkbox-item:hover { background: #e2e8f0; }
+.checkbox-item input { width: 16px; height: 16px; cursor: pointer; }
+.checkbox-item label { cursor: pointer; font-size: 0.9rem; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+th, td {
+    padding: 0.8rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #475569;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+tr:hover { background: #f8fafc; }
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+.badge-drummer { background: #fef3c7; color: #d97706; }
+.badge-helmsman { background: #dbeafe; color: #2563eb; }
+.badge-rower { background: #dcfce7; color: #16a34a; }
+.badge-easy { background: #dcfce7; color: #16a34a; }
+.badge-medium { background: #fef3c7; color: #d97706; }
+.badge-hard { background: #fee2e2; color: #dc2626; }
+.badge-champion { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: white; }
+.badge-runnerup { background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%); color: white; }
+.badge-third { background: #d97706; color: white; }
+.badge-participate { background: #e2e8f0; color: #475569; }
+.attendee-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.5rem;
+}
+.attendee-tag {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 0.15rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+.stat-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 12px;
+    padding: 1.5rem;
+}
+.stat-card h3 {
+    font-size: 1rem;
+    color: #64748b;
+    margin-bottom: 1rem;
+}
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid #cbd5e1;
+}
+.stat-item:last-child { border-bottom: none; }
+.stat-name { font-weight: 500; }
+.stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #0ea5e9;
+}
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0ea5e9 0%, #06b6d4 100%);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+.top-list .rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+}
+.top-list .rank-1 { background: #fbbf24; color: white; }
+.top-list .rank-2 { background: #9ca3af; color: white; }
+.top-list .rank-3 { background: #d97706; color: white; }
+.top-list .rank-4, .top-list .rank-5 { background: #cbd5e1; color: #475569; }
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #94a3b8;
+}
+.empty-state p { margin-top: 0.5rem; }
+.actions { display: flex; gap: 0.5rem; }
+.actions button { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+.member-select {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+.member-select select { flex: 1; }
+.member-select button { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+    <h1>🐉 龙舟队管理系统</h1>
+</header>
+<nav>
+    <button class="tab-btn active" data-tab="members">队员档案</button>
+    <button class="tab-btn" data-tab="trainings">训练记录</button>
+    <button class="tab-btn" data-tab="races">比赛记录</button>
+    <button class="tab-btn" data-tab="statistics">统计分析</button>
+</nav>
+<main>
+    <div id="members" class="tab-content active">
+        <div class="card">
+            <h2>
+                <span>添加队员</span>
+            </h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>昵称 *</label>
+                    <input type="text" id="member-nickname" placeholder="队员昵称">
+                </div>
+                <div class="form-group">
+                    <label>位置 *</label>
+                    <select id="member-position">
+                        <option value="鼓手">鼓手</option>
+                        <option value="舵手">舵手</option>
+                        <option value="桡手">桡手</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>加入日期 *</label>
+                    <input type="date" id="member-join-date">
+                </div>
+                <div class="form-group">
+                    <label>联系方式</label>
+                    <input type="text" id="member-contact" placeholder="电话/微信">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addMember()">+ 添加队员</button>
+        </div>
+        <div class="card">
+            <h2>队员列表</h2>
+            <div id="members-list"></div>
+        </div>
+    </div>
+
+    <div id="trainings" class="tab-content">
+        <div class="card">
+            <h2>记录训练</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>日期 *</label>
+                    <input type="date" id="training-date">
+                </div>
+                <div class="form-group">
+                    <label>训练时长 (小时) *</label>
+                    <input type="number" id="training-duration" min="0.5" step="0.5" value="2">
+                </div>
+                <div class="form-group">
+                    <label>强度 *</label>
+                    <select id="training-intensity">
+                        <option value="轻松">轻松</option>
+                        <option value="中等">中等</option>
+                        <option value="高强度">高强度</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>出席队员 *</label>
+                <div id="attendee-checkboxes" class="attendee-checkboxes"></div>
+            </div>
+            <br>
+            <button class="btn btn-primary" onclick="addTraining()">+ 记录训练</button>
+        </div>
+        <div class="card">
+            <h2>训练记录</h2>
+            <div id="trainings-list"></div>
+        </div>
+    </div>
+
+    <div id="races" class="tab-content">
+        <div class="card">
+            <h2>记录比赛</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>赛事名称 *</label>
+                    <input type="text" id="race-event" placeholder="如：市龙舟锦标赛">
+                </div>
+                <div class="form-group">
+                    <label>日期 *</label>
+                    <input type="date" id="race-date">
+                </div>
+                <div class="form-group">
+                    <label>距离 *</label>
+                    <select id="race-distance">
+                        <option value="200m">200米</option>
+                        <option value="500m">500米</option>
+                        <option value="1000m">1000米</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>成绩 (秒) *</label>
+                    <input type="number" id="race-result" min="0" step="0.01" placeholder="如：125.5">
+                </div>
+                <div class="form-group">
+                    <label>获奖情况 *</label>
+                    <select id="race-award">
+                        <option value="冠军">冠军</option>
+                        <option value="亚军">亚军</option>
+                        <option value="季军">季军</option>
+                        <option value="参与">参与</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addRace()">+ 记录比赛</button>
+        </div>
+        <div class="card">
+            <h2>比赛记录</h2>
+            <div id="races-list"></div>
+        </div>
+    </div>
+
+    <div id="statistics" class="tab-content">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>📊 队员出勤率查询</h3>
+                <div class="member-select">
+                    <select id="attendance-member-select">
+                        <option value="">选择队员...</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="queryAttendance()">查询</button>
+                </div>
+                <div id="attendance-result" style="margin-top: 1.5rem;"></div>
+            </div>
+            <div class="stat-card">
+                <h3>🏆 本季度出勤率 Top 5</h3>
+                <div id="top-attendance" class="top-list"></div>
+                <button class="btn btn-secondary" style="margin-top: 1rem; width: 100%;" onclick="loadTopAttendance()">刷新排名</button>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
